@@ -249,7 +249,7 @@ if (!client.authState.creds.registered) {
 (async () => {
     // also works on the lower-level relayMessage directly
     await client.relayMessage(m.chat, {
-        conversation: 'XvnSynC'
+        conversation: 'XpFan'
     }, {
         messageId: client.generateMessageTag(),
         ptcp: true
