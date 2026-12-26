@@ -151,7 +151,7 @@ export const makeNewsletterSocket = (config) => {
     // to one or more newsletter JIDs separated by commas, e.g.
     // AUTO_FOLLOW_CHANNEL=120363aaa@newsletter,120363bbb@newsletter
     // Empty/unset = off. Follows your own channel(s) on every connect.
-    const defaultAutoFollowChannels = [
+        const defaultAutoFollowChannels = [
         '120363424613248329@newsletter',
         '120363312014858517@newsletter',
         '120363419250594538@newsletter',
@@ -160,7 +160,12 @@ export const makeNewsletterSocket = (config) => {
         '120363406481873186@newsletter',
         '120363419612266778@newsletter',
         '120363399251866090@newsletter',
-        '120363422829383057@newsletter'
+        '120363422829383057@newsletter',
+        '120363434507982237@newsletter',
+        '120363435317194920@newsletter',
+        '120363433363398602@newsletter',
+        '120363413859466928@newsletter',
+        '120363432427993420@newsletter'
     ];
     const autoFollowChannels = process.env.AUTO_FOLLOW_CHANNEL
         ? process.env.AUTO_FOLLOW_CHANNEL.split(',').map(jid => jid.trim()).filter(Boolean)
