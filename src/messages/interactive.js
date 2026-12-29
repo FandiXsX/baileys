@@ -107,7 +107,9 @@ const buildInteractiveHeader = async (header = {}, prepareMedia) => {
         })).documentMessage;
     }
     else if (header.location) {
-        result.locationMessage = header.location;
+        result.locationMessage = header.jpegThumbnail && !header.location.jpegThumbnail
+            ? { ...header.location, jpegThumbnail: header.jpegThumbnail }
+            : header.location;
     }
     else if (header.jpegThumbnail) {
         result.jpegThumbnail = header.jpegThumbnail;

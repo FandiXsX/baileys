@@ -120,6 +120,16 @@ const getListTypeContent = (message) => ({
     }
 });
 const NATIVE_FLOW_ATTRIBUTE = { type: 'native_flow', v: '1' };
+const bizAttrs = (extra = {}) => ({
+    actual_actors: '2',
+    host_storage: '2',
+    privacy_mode_ts: Math.floor(Date.now() / 1000).toString(),
+    ...extra
+});
+const QUALITY_CONTROL = {
+    tag: 'quality_control',
+    attrs: { source_type: 'third_party' }
+};
 const MIXED_NATIVE_FLOW = {
     tag: 'interactive',
     attrs: NATIVE_FLOW_ATTRIBUTE,
@@ -149,23 +159,23 @@ export const getBizBinaryNode = (message, options) => {
         }
         return {
             tag: 'biz',
-            attrs: { native_flow_name: envelope.name },
-            content: [interactiveNode]
+            attrs: bizAttrs({ native_flow_name: envelope.name }),
+            content: [interactiveNode, QUALITY_CONTROL]
         };
     }
     const carouselFlow = content.interactiveMessage?.carouselMessage?.cards?.some(card => card?.nativeFlowMessage);
     if (carouselFlow || content.buttonsMessage || content.templateMessage) {
         return {
             tag: 'biz',
-            attrs: { native_flow_name: 'mixed' },
-            content: [MIXED_NATIVE_FLOW]
+            attrs: bizAttrs({ native_flow_name: 'mixed' }),
+            content: [MIXED_NATIVE_FLOW, QUALITY_CONTROL]
         };
     }
     if (content.listMessage) {
         return {
             tag: 'biz',
-            attrs: {},
-            content: [getListTypeContent(content)]
+            attrs: bizAttrs(),
+            content: [getListTypeContent(content), QUALITY_CONTROL]
         };
     }
     return {
