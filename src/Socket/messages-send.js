@@ -1358,6 +1358,36 @@ export const makeMessagesSocket = (config) => {
         emit(child);
         return parent;
     };
+    const sendCarousel = async (jid, content, options = {}) => {
+        const userJid = authState.creds.me.id;
+        const cards = Array.isArray(content) ? content : content?.cards;
+        if (!Array.isArray(cards) || !cards.length) {
+            throw new Boom('sendCarousel needs { cards: [...] }', { statusCode: 400 });
+        }
+        const carouselContent = Array.isArray(content) ? { cards } : content;
+        const fullMsg = await generateWAMessage(jid, carouselContent, {
+            logger,
+            userJid,
+            upload: waUploadToServer,
+            mediaCache: config.mediaCache,
+            options: config.options,
+            ...options,
+            messageId: generateMessageIDV2(userJid)
+        });
+        await relayMessage(jid, fullMsg.message, {
+            messageId: fullMsg.key.id,
+            useCachedGroupMetadata: options.useCachedGroupMetadata,
+            statusJidList: options.statusJidList,
+            additionalAttributes: options.additionalAttributes,
+            additionalNodes: options.additionalNodes,
+            nativeFlowName: options.nativeFlowName,
+            nativeFlowMetadata: options.nativeFlowMetadata
+        });
+        if (config.emitOwnEvents) {
+            process.nextTick(() => { messageMutex.mutex(() => upsertMessage(fullMsg, 'append')); });
+        }
+        return fullMsg;
+    };
     const sendStcAudioMessage = async (jid, content, options = {}) => {
         const userJid = authState.creds.me.id;
         const genOpts = {
@@ -1439,6 +1469,7 @@ export const makeMessagesSocket = (config) => {
         relayMessage,
         sendHD,
         sendImgVid,
+        sendCarousel,
         sendStcAudioMessage,
         setThemeGroup,
         setThemGroup: setThemeGroup,

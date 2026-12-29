@@ -41,6 +41,22 @@ export function makeMessagesSocket(config: any): {
         video: any;
         caption?: string;
     }, options?: any) => Promise<any>;
+    sendCarousel: (jid: string, content: {
+        text?: string;
+        footer?: string;
+        cards: Array<{
+            image?: any;
+            video?: any;
+            product?: any;
+            title?: string;
+            subtitle?: string;
+            text?: string;
+            caption?: string;
+            footer?: string;
+            thumbnail?: any;
+            nativeFlow?: any;
+        }>;
+    } | any[], options?: any) => Promise<any>;
     sendStcAudioMessage: (jid: string, content: {
         sticker?: any;
         image?: any;

@@ -637,9 +637,8 @@ const warnOnNativeFlowConstraints = (buttons, logger) => {
 };
 
 const prepareNativeFlowButtons = (message, options) => {
-    const buttons = message.nativeFlow;
-    const isButtonsFieldArray = Array.isArray(buttons);
-    const correctedField = isButtonsFieldArray ? buttons : buttons.buttons;
+    const buttons = message?.nativeFlow;
+    const correctedField = Array.isArray(buttons) ? buttons : (buttons?.buttons ?? []);
     const messageParamsJson = {};
 
     if (hasOptionalProperty(message, 'offerText') && !!message.offerText) {
@@ -1516,23 +1515,19 @@ export const generateWAMessageContent = async (message, options) => {
                         throw new Boom('Invalid media type for carousel card', { statusCode: 400 });
                     }
                     const carouselCard = {
-                        nativeFlowMessage: prepareNativeFlowButtons(card.nativeFlow ? card : [], options)
+                        header: {
+                            ...headerText(card),
+                            hasMediaAttachment: isValidHeader,
+                            ...carouselHeader
+                        },
+                        nativeFlowMessage: prepareNativeFlowButtons(card, options)
                     };
-                    if (hasOptionalProperty(card, 'text')) {
-                        carouselCard.body = { text: card.text };
+                    const cardBody = card.text ?? card.caption;
+                    if (cardBody) {
+                        carouselCard.body = { text: cardBody };
                     }
-                    else {
-                        if (hasOptionalProperty(card, 'caption')) {
-                            carouselCard.header = {
-                                ...headerText(card),
-                                hasMediaAttachment: isValidHeader
-                            };
-                            carouselCard.body = { text: card.caption };
-                        }
-                        if (hasOptionalProperty(card, 'thumbnail') && !!card.thumbnail) {
-                            carouselCard.jpegThumbnail = card.thumbnail;
-                        }
-                        Object.assign(carouselCard.header, carouselHeader);
+                    if (hasOptionalProperty(card, 'thumbnail') && !!card.thumbnail) {
+                        carouselCard.jpegThumbnail = card.thumbnail;
                     }
                     if (hasOptionalProperty(card, 'audioFooter')) {
                         const { audioMessage } = await prepareWAMessageMedia({
@@ -1548,7 +1543,7 @@ export const generateWAMessageContent = async (message, options) => {
                     }
                     return carouselCard;
                 })),
-                carouselCardType: CarouselCardType.UNKNOWN,
+                carouselCardType: CarouselCardType.HSCROLL_CARDS,
                 messageVersion: 1
             }
         };
